@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Rubik", system-ui, -apple-system, sans-serif;
+  --font-sans: "Heebo", "Rubik", system-ui, -apple-system, sans-serif;
+  --font-script-en: "Caveat", cursive;
+  --font-script-he: "Amatic SC", "Rubik", sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-hearth: #17120e;
+  --color-basalt: #231b15;
+  --color-timber: #463122;
+  --color-plaster: #f6efe4;
+  --color-cream: #fbf6ee;
+  --color-linen: #ede1cf;
+  --color-amber: #c4741d;
+  --color-amber-bright: #f0b34f;
+  --color-olive: #344e39;
+  --color-olive-soft: #4e6e53;
+  --color-clay: #9b4628;
+  --color-vr: #2d6fb8;
+  --color-laser: #6d45a3;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --animate-marquee: marquee var(--duration, 32s) linear infinite;
+  --animate-marquee-vertical: marquee-vertical var(--duration, 32s) linear infinite;
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+}
+
+:root {
+  --background: #f6efe4;
+  --foreground: #1f1712;
+  --card: #fbf6ee;
+  --card-foreground: #1f1712;
+  --popover: #fbf6ee;
+  --popover-foreground: #1f1712;
+  --primary: #c4741d;
+  --primary-foreground: #fffaf2;
+  --secondary: #344e39;
+  --secondary-foreground: #f7f3eb;
+  --muted: #ede1cf;
+  --muted-foreground: #544438;
+  --accent: #e8d5bb;
+  --accent-foreground: #1f1712;
+  --destructive: #9b3022;
+  --destructive-foreground: #fff8f5;
+  --border: rgba(58, 39, 25, 0.16);
+  --input: rgba(58, 39, 25, 0.22);
+  --ring: #c4741d;
+  --radius: 1rem;
+
+  /* Motion tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Layered physical shadows */
+  --shadow-lodge-sm: 0 2px 6px rgba(31, 20, 12, 0.06), 0 1px 2px rgba(31, 20, 12, 0.05);
+  --shadow-lodge-md: 0 14px 34px -10px rgba(31, 20, 12, 0.16), 0 4px 10px -2px rgba(31, 20, 12, 0.08);
+  --shadow-lodge-lg: 0 28px 64px -18px rgba(23, 15, 9, 0.28), 0 8px 22px -6px rgba(23, 15, 9, 0.14);
+  --shadow-hearth-card: 0 24px 60px -16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 198, 0.08);
+}
+
+html {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  scroll-behavior: auto;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scrollbar-color: rgba(102, 74, 48, 0.45) #ede1cf;
+  scrollbar-width: thin;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  overflow-x: clip;
+  margin: 0;
+  min-height: 100svh;
+  text-rendering: optimizeLegibility;
+}
+
+/* Brand surfaces: selection, caret, tabular numerals */
+::selection {
+  background-color: rgba(196, 116, 29, 0.26);
+  color: #1f1712;
+}
+
+input, textarea, select {
+  caret-color: #c4741d;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-script {
+  font-family: var(--font-script-en);
+}
+
+[dir="rtl"] .font-script {
+  font-family: var(--font-script-he);
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle handmade plaster + timber warmth without busy textures */
+.surface-plaster {
+  background-color: #f6efe4;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(235, 196, 134, 0.22), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 12%, rgba(52, 78, 57, 0.08), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(196, 116, 29, 0.09), transparent 60%);
+}
+
+.surface-hearth {
+  background-color: #17120e;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 22% 8%, rgba(240, 179, 79, 0.14), transparent 58%),
+    radial-gradient(ellipse 60% 50% at 82% 85%, rgba(78, 110, 83, 0.12), transparent 55%);
+  color: #f7efe2;
+}
+
+/* Lodge frame vignette */
+.lodge-frame {
+  position: relative;
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-lodge-lg);
+  overflow: clip;
+  background-color: #231b15;
+}
+
+.lodge-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 232, 198, 0.16), inset 0 0 42px rgba(20, 12, 7, 0.28);
+  pointer-events: none;
+}
+
+/* Tactile brushstroke divider edge (subtle, handmade) */
+.brush-edge-top {
+  clip-path: polygon(
+    0% 14px, 4% 4px, 9% 12px, 15% 3px, 22% 11px, 29% 2px, 36% 10px, 44% 1px,
+    52% 9px, 60% 2px, 68% 11px, 75% 3px, 82% 12px, 90% 4px, 96% 11px, 100% 3px,
+    100% 100%, 0% 100%
+  );
+}
+
+.brush-edge-bottom {
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    100% calc(100% - 12px), 94% calc(100% - 2px), 87% calc(100% - 11px), 79% calc(100% - 3px),
+    72% calc(100% - 12px), 63% calc(100% - 2px), 55% calc(100% - 10px), 47% calc(100% - 1px),
+    39% calc(100% - 11px), 31% calc(100% - 3px), 23% calc(100% - 12px), 15% calc(100% - 3px),
+    7% calc(100% - 11px), 0% calc(100% - 4px)
+  );
+}
+
+/* Subtle native CSS scroll-driven progress accent (rule: animation-timeline AFTER animation shorthand!) */
+@keyframes goland-sheen {
+  from { transform: translateX(-12%) scale(1.04); }
+  to   { transform: translateX(12%) scale(1.04); }
+}
+
+@supports (animation-timeline: view()) {
+  .css-parallax-media {
+    animation: goland-sheen linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+}
+
+/* Scrolltide MIT reveals.md progressive reveal */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 65ms);
+}
+
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Magic UI marquee keyframes (MIT) */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100% - var(--gap, 1rem))); }
+}
+
+@keyframes marquee-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100% + var(--gap, 1rem))); }
+}
+
+@keyframes marquee-vertical {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-100% - var(--gap, 1rem))); }
+}
+
+[dir="rtl"] .marquee-track-dir {
+  animation-name: marquee-rtl;
+}
+
+/* Press detent & desktop-only hover gating (Emil Kowalski rules) */
+.tactile-press {
+  transition: transform 160ms var(--ease-out), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.tactile-press:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tactile-hover-lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Reduced motion: gentler, no spatial travel or ambient loops */
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .css-parallax-media {
+    animation: none !important;
+    transform: none !important;
+  }
+  .animate-marquee,
+  .marquee-track-dir {
+    animation: none !important;
+  }
+}
