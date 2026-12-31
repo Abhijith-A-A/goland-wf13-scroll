@@ -1,12 +1,11 @@
 /**
- * Pattern 4: Stacked Sticky Elevation Cards for Parties, Groups, IDF & Camps
- * Motion `useScroll` + `useTransform` gives each preceding card a subtle physical
- * scale-down depth recession as the next lodge card stacks over it — and scrolling
- * back up smoothly restores every card! Interactive add-on Switches update the
- * live tabular ₪ total and pre-fill the booking Sheet.
+ * Pattern 4: TRUE 3-Plane Stacked Sticky Elevation Cards for Parties, Groups, IDF & Camps
+ *   - BG  plane: oversized "CELEBRATE" watermark + warm ambient glow drifting behind stack
+ *   - MID plane: stacked sticky elevation cards receding with layered shadows + inner photo counter-parallax
+ *   - FG  plane: duration/capacity badges, live ₪ price readout, add-on Switch & CTA button gliding faster!
  */
 import { useRef, useState } from 'react'
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion'
 import { CalendarDays, Check, Plus, Users, Clock } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -14,6 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { SplitKineticText } from '@/components/motion/SplitKineticText'
+import { AmbientLightOrb, KineticWatermark } from '@/components/motion/DepthPlane'
 import {
   PARTY_AND_EVENT_CARDS,
   type Lang,
@@ -42,16 +42,31 @@ function StackedPartyCard({
   onToggleAddon,
   onSelect,
 }: StackedCardProps) {
+  const cardWrapRef = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({
+
+  const { scrollYProgress: stackProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
   })
 
+  // Per-card local viewport progress for inner 3-plane photo / FG badges / CTA glide
+  const { scrollYProgress: localProgress } = useScroll({
+    target: cardWrapRef,
+    offset: ['start end', 'end start'],
+  })
+  const localSmooth = useSpring(localProgress, { stiffness: 200, damping: 32, mass: 0.3 })
+
   const start = index / total
   const end = 1
   const targetScale = 1 - (total - 1 - index) * 0.032
-  const scale = useTransform(scrollYProgress, [start, end], [1, targetScale])
+  const scale = useTransform(stackProgress, [start, end], [1, targetScale])
+
+  const imgY = useTransform(localSmooth, [0, 1], [-22, 22])
+  const imgScale = useTransform(localSmooth, [0, 0.5, 1], [1.12, 1.07, 1.12])
+  const badgeY = useTransform(localSmooth, [0, 1], [18, -20])
+  const priceY = useTransform(localSmooth, [0, 1], [14, -14])
+  const ctaY = useTransform(localSmooth, [0, 1], [20, -16])
 
   const livePrice =
     item.basePrice != null
@@ -62,8 +77,9 @@ function StackedPartyCard({
 
   return (
     <div
+      ref={cardWrapRef}
       id={item.id === 'idf' ? 'soldiers' : item.id === 'camps' ? 'camps' : item.id === 'corporate' ? 'groups' : undefined}
-      className="relative mb-7 last:mb-0 md:sticky md:mb-10"
+      className="relative mb-6 last:mb-0 md:sticky md:mb-10"
       style={{ top: stickyTop, zIndex: index + 1 }}
     >
       <motion.div
@@ -71,36 +87,40 @@ function StackedPartyCard({
         className="will-change-transform"
       >
         <Card
-          className="overflow-hidden rounded-[1.75rem] border border-[#3a2719]/16 p-0 shadow-[0_26px_54px_-22px_rgba(23,15,9,0.34),0_8px_18px_-8px_rgba(23,15,9,0.14)]"
+          className="overflow-hidden rounded-[1.5rem] border border-[#3a2719]/16 p-0 shadow-[0_26px_54px_-22px_rgba(23,15,9,0.34),0_8px_18px_-8px_rgba(23,15,9,0.14)] sm:rounded-[1.75rem]"
           style={{ backgroundColor: item.accentBg }}
         >
           <div className="grid grid-cols-1 md:grid-cols-12">
-            {/* Framed Venue Photo */}
+            {/* MID Plane: Framed Venue Photo with inner counter-parallax */}
             <div className="relative aspect-[16/10] overflow-hidden bg-hearth md:col-span-5 md:aspect-auto md:min-h-[340px]">
-              <img
+              <motion.img
                 src={item.image}
                 alt={item.imageAlt[lang]}
-                loading="lazy"
-                className="size-full object-cover"
+                style={reduce ? undefined : { y: imgY, scale: imgScale }}
+                className="size-full object-cover will-change-transform"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17120e]/60 via-transparent to-transparent" />
-              <div className="absolute bottom-3.5 start-3.5 flex flex-wrap gap-2">
-                <Badge className="rounded-full bg-[#17120e]/78 px-3 py-1 text-xs font-semibold text-[#f7efe2] backdrop-blur-sm">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17120e]/65 via-transparent to-transparent" />
+              {/* FG Plane: Corner Badges gliding faster */}
+              <motion.div
+                style={reduce ? undefined : { y: badgeY }}
+                className="absolute bottom-3 start-3 end-3 flex flex-wrap gap-1.5 will-change-transform sm:bottom-3.5 sm:start-3.5 sm:gap-2"
+              >
+                <Badge className="rounded-full bg-[#17120e]/82 px-2.5 py-1 text-[11px] font-semibold text-[#f7efe2] backdrop-blur-sm sm:px-3 sm:text-xs">
                   <Clock className="me-1 size-3.5 text-[#f0b34f]" aria-hidden="true" />
                   {item.duration[lang]}
                 </Badge>
-                <Badge className="rounded-full bg-[#17120e]/78 px-3 py-1 text-xs font-semibold text-[#f7efe2] backdrop-blur-sm">
+                <Badge className="rounded-full bg-[#17120e]/82 px-2.5 py-1 text-[11px] font-semibold text-[#f7efe2] backdrop-blur-sm sm:px-3 sm:text-xs">
                   <Users className="me-1 size-3.5 text-[#f0b34f]" aria-hidden="true" />
                   {item.capacity[lang]}
                 </Badge>
-              </div>
+              </motion.div>
             </div>
 
             {/* Package Content */}
-            <div className="flex flex-col justify-between gap-5 p-5 sm:p-7 md:col-span-7 lg:p-8">
+            <div className="flex flex-col justify-between gap-4 p-4 sm:gap-5 sm:p-7 md:col-span-7 lg:p-8">
               <div className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
+                  <div className="min-w-0 flex-1">
                     <h3 className="font-display text-2xl font-black tracking-tight text-foreground sm:text-3xl">
                       {item.title[lang]}
                     </h3>
@@ -108,9 +128,13 @@ function StackedPartyCard({
                       {item.subtitle[lang]}
                     </p>
                   </div>
-                  <div className="text-start sm:text-end">
+                  {/* FG Plane: Live ₪ Price Readout */}
+                  <motion.div
+                    style={reduce ? undefined : { y: priceY }}
+                    className="shrink-0 text-start will-change-transform sm:text-end"
+                  >
                     <div
-                      dir="ltr"
+                      dir={item.basePrice != null ? 'ltr' : undefined}
                       className="font-display text-3xl font-black tabular-nums text-foreground sm:text-4xl"
                       aria-live="polite"
                     >
@@ -119,7 +143,7 @@ function StackedPartyCard({
                     <div className="text-xs font-semibold text-muted-foreground">
                       {item.priceLabel[lang]}
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
 
                 <ul className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
@@ -137,12 +161,15 @@ function StackedPartyCard({
                 </ul>
               </div>
 
-              {/* Interactive Add-on Toggle + CTA */}
-              <div className="flex flex-col gap-3 border-t border-[#3a2719]/12 pt-4 sm:flex-row sm:items-center sm:justify-between">
+              {/* FG Plane: Interactive Add-on Toggle + CTA */}
+              <motion.div
+                style={reduce ? undefined : { y: ctaY }}
+                className="flex flex-col gap-3 border-t border-[#3a2719]/12 pt-4 will-change-transform sm:flex-row sm:items-center sm:justify-between"
+              >
                 {item.addon ? (
                   <div
                     className={cn(
-                      'flex min-h-[48px] items-center gap-3 rounded-2xl border px-3.5 py-2 transition-colors',
+                      'flex min-h-[48px] items-center gap-3 rounded-2xl border px-3 py-2 transition-colors sm:px-3.5',
                       addonActive
                         ? 'border-amber/60 bg-amber/12'
                         : 'border-[#3a2719]/14 bg-[#fffaf2]/65',
@@ -152,17 +179,17 @@ function StackedPartyCard({
                       id={`addon-${item.id}`}
                       checked={addonActive}
                       onCheckedChange={onToggleAddon}
-                      className="data-[state=checked]:bg-amber"
+                      className="shrink-0 data-[state=checked]:bg-amber"
                     />
                     <Label
                       htmlFor={`addon-${item.id}`}
                       className="flex cursor-pointer flex-col text-xs leading-tight font-semibold text-foreground sm:text-[13px]"
                     >
                       <span className="inline-flex items-center gap-1">
-                        <Plus className="size-3.5 text-amber" aria-hidden="true" />
-                        {item.addon.label[lang]}
+                        <Plus className="size-3.5 shrink-0 text-amber" aria-hidden="true" />
+                        <span>{item.addon.label[lang]}</span>
                       </span>
-                      <span dir="ltr" className="font-bold tabular-nums text-clay">
+                      <span dir="ltr" className="w-fit font-bold tabular-nums text-clay">
                         +₪{item.addon.price.toLocaleString('en-US')}
                       </span>
                     </Label>
@@ -178,12 +205,12 @@ function StackedPartyCard({
                 <Button
                   size="lg"
                   onClick={() => onSelect(item.id, addonActive, livePrice)}
-                  className="tactile-press h-12 shrink-0 rounded-full bg-amber px-6 font-bold text-[#fffaf2] shadow-[0_12px_24px_-10px_rgba(196,116,29,0.72)] hover:bg-[#a65f14]"
+                  className="tactile-press h-12 w-full shrink-0 rounded-full bg-amber px-6 font-bold text-[#fffaf2] shadow-[0_12px_24px_-10px_rgba(196,116,29,0.72)] hover:bg-[#a65f14] sm:w-auto"
                 >
                   <CalendarDays data-icon="inline-start" />
                   {item.ctaLabel[lang]}
                 </Button>
-              </div>
+              </motion.div>
             </div>
           </div>
         </Card>
@@ -198,6 +225,7 @@ interface PartiesStackSectionProps {
 }
 
 export function PartiesStackSection({ lang, onBookPackage }: PartiesStackSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [addons, setAddons] = useState<Record<string, boolean>>({})
 
@@ -207,11 +235,25 @@ export function PartiesStackSection({ lang, onBookPackage }: PartiesStackSection
   return (
     <section
       id="parties"
+      ref={sectionRef}
       aria-labelledby="parties-heading"
-      className="surface-plaster relative py-16 sm:py-24"
-      style={{ overflowX: 'clip' }}
+      className="surface-plaster relative overflow-x-clip py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      {/* BG Plane */}
+      <AmbientLightOrb
+        targetRef={sectionRef}
+        speed={90}
+        className="top-[8%] start-[6%] size-[420px] bg-amber/12"
+      />
+      <KineticWatermark
+        targetRef={sectionRef}
+        text={lang === 'he' ? 'חוגגים ביחד' : 'CELEBRATE'}
+        direction="left"
+        isRtl={lang === 'he'}
+        className="top-[5%] start-[-2%] text-foreground"
+      />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 max-w-2xl sm:mb-12">
           <SplitKineticText
             as="h2"
@@ -221,7 +263,7 @@ export function PartiesStackSection({ lang, onBookPackage }: PartiesStackSection
                 : "The party they'll talk about all year."
             }
             inViewOnly
-            className="font-display text-[clamp(2.1rem,5vw,3.4rem)] font-black tracking-[-0.03em] text-foreground"
+            className="font-display text-[clamp(1.9rem,5vw,3.4rem)] font-black tracking-[-0.03em] text-foreground"
           />
           <p id="parties-heading" className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
             {lang === 'he'

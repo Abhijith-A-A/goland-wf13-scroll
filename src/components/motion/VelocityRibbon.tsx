@@ -99,12 +99,26 @@ export function VelocityRibbons({
   bottomItems: RibbonItem[]
   lang: Lang
 }) {
+  const ref = useRef<HTMLElement>(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  })
+  const smooth = useSpring(scrollYProgress, { stiffness: 180, damping: 30 })
+  const yTop = useTransform(smooth, [0, 1], [16, -16])
+  const yBot = useTransform(smooth, [0, 1], [-12, 18])
+
   return (
     <section
+      ref={ref}
       aria-label={lang === 'he' ? 'מה מחכה ב-GO.Land' : 'What is inside GO.Land'}
       className="relative z-10 -my-3 overflow-x-clip py-7 sm:py-9"
     >
-      <div className="rotate-[-1.1deg] shadow-[0_14px_30px_-14px_rgba(23,15,9,0.38)]">
+      <motion.div
+        style={reduce ? undefined : { y: yTop }}
+        className="rotate-[-1.1deg] shadow-[0_14px_30px_-14px_rgba(23,15,9,0.38)] will-change-transform"
+      >
         <RibbonTrack
           items={topItems}
           lang={lang}
@@ -112,8 +126,11 @@ export function VelocityRibbons({
           className="brush-edge-top brush-edge-bottom bg-olive py-4 text-[#f7efe2]"
           itemClassName="font-display text-base font-bold tracking-wide sm:text-xl"
         />
-      </div>
-      <div className="-mt-2 rotate-[1.0deg] shadow-[0_12px_28px_-14px_rgba(23,15,9,0.28)]">
+      </motion.div>
+      <motion.div
+        style={reduce ? undefined : { y: yBot }}
+        className="-mt-2 rotate-[1.0deg] shadow-[0_12px_28px_-14px_rgba(23,15,9,0.28)] will-change-transform"
+      >
         <RibbonTrack
           items={bottomItems}
           lang={lang}
@@ -121,7 +138,7 @@ export function VelocityRibbons({
           className="brush-edge-top brush-edge-bottom bg-amber py-3.5 text-[#1f1712]"
           itemClassName="font-display text-sm font-extrabold tracking-wide sm:text-lg"
         />
-      </div>
+      </motion.div>
     </section>
   )
 }

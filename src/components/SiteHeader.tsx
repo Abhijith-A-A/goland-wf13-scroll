@@ -67,19 +67,19 @@ export function SiteHeader({
           : 'border-b border-transparent bg-[#f6efe4]/72 backdrop-blur-sm',
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[74px] lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:h-[74px] lg:px-8">
         {/* Brand */}
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="tactile-press group flex shrink-0 items-center gap-2 rounded-xl py-1 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+          className="tactile-press group flex shrink-0 items-center gap-1.5 rounded-xl py-1 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber sm:gap-2"
           aria-label="GO.Land home"
         >
-          <span className="flex size-9 items-center justify-center rounded-xl bg-hearth text-[#f0b34f] shadow-[0_6px_16px_-6px_rgba(23,15,9,0.5)]">
-            <OliveSprig className="w-7 text-[#f0b34f]" />
+          <span className="flex size-8 items-center justify-center rounded-xl bg-hearth text-[#f0b34f] shadow-[0_6px_16px_-6px_rgba(23,15,9,0.5)] sm:size-9">
+            <OliveSprig className="w-6 text-[#f0b34f] sm:w-7" />
           </span>
           <span className="flex flex-col leading-none">
-            <BrandWord className="text-xl font-black text-foreground sm:text-2xl" />
+            <BrandWord className="text-[1.15rem] font-black text-foreground sm:text-2xl" />
             <span className="hidden text-[11px] font-medium text-muted-foreground sm:block">
               {SITE_META.tagline[lang]}
             </span>
@@ -104,7 +104,7 @@ export function SiteHeader({
         </nav>
 
         {/* Controls: Language switcher + CTA + Mobile drawer */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Shared-element layoutId Language Toggle */}
           <div
             role="group"
@@ -121,7 +121,7 @@ export function SiteHeader({
                   onClick={() => onChangeLang(code)}
                   aria-pressed={active}
                   className={cn(
-                    'tactile-press relative z-10 min-h-[34px] min-w-[40px] rounded-full px-2.5 text-xs font-bold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-amber',
+                    'tactile-press relative z-10 min-h-[38px] min-w-[38px] rounded-full px-2 text-xs font-bold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-amber sm:min-h-[36px] sm:min-w-[42px] sm:px-2.5',
                     active ? 'text-[#fffaf2]' : 'text-[#4e3e32] hover:text-foreground',
                   )}
                 >

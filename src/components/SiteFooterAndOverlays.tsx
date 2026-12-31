@@ -67,7 +67,7 @@ export function SiteFooter({ lang, onOpenAccessibility, onOpenBooking }: FooterP
   }
 
   return (
-    <footer className="surface-hearth border-t border-[#f0b34f]/16 pt-14 pb-28 text-[#f7efe2] md:pb-28">
+    <footer className="surface-hearth relative overflow-x-clip border-t border-[#f0b34f]/16 pt-14 pb-32 text-[#f7efe2] md:pb-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="flex flex-col gap-3 md:col-span-5">
@@ -88,7 +88,7 @@ export function SiteFooter({ lang, onOpenAccessibility, onOpenBooking }: FooterP
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[36px] items-center rounded-full border border-[#f7efe2]/18 px-3 hover:border-[#f0b34f] hover:text-[#f0b34f]"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-[#f7efe2]/18 px-3.5 hover:border-[#f0b34f] hover:text-[#f0b34f]"
                 >
                   {s.name}: {s.handle}
                 </a>
@@ -101,13 +101,13 @@ export function SiteFooter({ lang, onOpenAccessibility, onOpenBooking }: FooterP
               <h3 className="mb-3 font-display text-sm font-bold text-[#f0b34f]">
                 {lang === 'he' ? 'ניווט ראשי' : 'Explore'}
               </h3>
-              <ul className="flex flex-col gap-1.5 text-sm text-[#d6c7b2]">
+              <ul className="flex flex-col gap-0.5 text-sm text-[#d6c7b2]">
                 {NAV_ITEMS.slice(0, 6).map((item) => (
                   <li key={`f-${item.label.en}`}>
                     <button
                       type="button"
                       onClick={() => scrollToTarget(`#${item.id}`)}
-                      className="min-h-[32px] text-start hover:text-[#f7efe2]"
+                      className="min-h-[40px] text-start hover:text-[#f7efe2]"
                     >
                       {item.label[lang]}
                     </button>
@@ -120,13 +120,13 @@ export function SiteFooter({ lang, onOpenAccessibility, onOpenBooking }: FooterP
               <h3 className="mb-3 font-display text-sm font-bold text-[#f0b34f]">
                 {lang === 'he' ? 'עוד ב-GO.Land' : 'Community'}
               </h3>
-              <ul className="flex flex-col gap-1.5 text-sm text-[#d6c7b2]">
+              <ul className="flex flex-col gap-0.5 text-sm text-[#d6c7b2]">
                 {FOOTER_SECONDARY_LINKS.map((item) => (
                   <li key={`fs-${item.id}`}>
                     <button
                       type="button"
                       onClick={() => handleSecondary(item.id)}
-                      className="min-h-[32px] text-start hover:text-[#f7efe2]"
+                      className="min-h-[40px] text-start hover:text-[#f7efe2]"
                     >
                       {item.label[lang]}
                     </button>

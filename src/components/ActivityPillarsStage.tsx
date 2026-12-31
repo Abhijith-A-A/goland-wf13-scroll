@@ -1,12 +1,11 @@
 /**
- * Pattern 2: Sticky Pinned Four Activity Pillars Narrative Switcher
+ * Pattern 2: TRUE 3-Plane Sticky Pinned Four Activity Pillars Narrative Switcher
  * Adapted directly from Scrolltide MIT `patterns/engine.md` + `patterns/drawn.md`:
- *  - Desktop (>=1024px): tall pinned stage (`320svh`, `overflow: clip` on parent,
- *    `position: sticky` inside) that smoothly transitions between Bowling, VR Arena,
- *    Laser Tag, and Food & Bar while drawing a single SVG progress route (`pathLength="1"`).
- *  - Mobile (<1024px): thumb-friendly shared-element `layoutId` tab bar with instant
- *    spring card transitions so nobody fights a long pinned scroll on a 390px phone!
- *  - VR copy strictly follows brief: shared virtual gameplay & missions ONLY.
+ *   - BG  plane: oversized pillar watermark (BOWLING / VR ARENA / LASER TAG / FOOD & BAR) + accent glow orb
+ *   - MID plane: framed venue photo with inner counter-parallax & TiltFrame + narrative card column
+ *   - FG  plane: tab bar, floating pillar badge, secondary corner vignette frame, fact pills & CTAs gliding ahead!
+ *   - Mobile (<1024px): crisp 2×2 grid tabs on <=440px (no cramped overflow!), 3-plane subtle parallax active!
+ *   - VR copy strictly follows brief: shared virtual gameplay & missions ONLY.
  */
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
@@ -15,12 +14,18 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { SplitKineticText } from '@/components/motion/SplitKineticText'
 import {
+  AmbientLightOrb,
+  DepthParallax,
+  KineticWatermark,
+  TiltFrame,
+} from '@/components/motion/DepthPlane'
+import {
   ACTIVITY_PILLARS,
   PILLARS_INTRO,
   type Lang,
   type PillarKey,
 } from '@/data/siteConfig'
-import { clamp, drive, easeOutCubic, range, scrollToTarget } from '@/lib/scroll-engine'
+import { clamp, drive, easeOutCubic, lerp, range, scrollToTarget } from '@/lib/scroll-engine'
 import { cn } from '@/lib/utils'
 
 interface ActivityPillarsStageProps {
@@ -40,6 +45,10 @@ export function ActivityPillarsStage({
   const pathRef = useRef<SVGPathElement>(null)
   const riderRef = useRef<SVGGElement>(null)
   const depthRef = useRef<HTMLDivElement>(null)
+  const secondaryRef = useRef<HTMLDivElement>(null)
+  const badgeFgRef = useRef<HTMLDivElement>(null)
+  const factFgRef = useRef<HTMLDListElement>(null)
+  const ctaFgRef = useRef<HTMLDivElement>(null)
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== 'undefined' && window.innerWidth >= 1024,
   )
@@ -54,13 +63,15 @@ export function ActivityPillarsStage({
     return () => mq.removeEventListener('change', sync)
   }, [])
 
-  // Desktop pinned scroll choreography (pure reversible function of scroll progress)
+  // Desktop pinned 3-plane scroll choreography (pure reversible function of scroll progress)
   useEffect(() => {
     if (!isDesktop || !stageRef.current) return
     return drive(stageRef.current, (p) => {
       const k = range(p, 0.04, 0.96)
       const count = ACTIVITY_PILLARS.length
       const idx = clamp(Math.floor(k * count), 0, count - 1)
+      const sub = (k * count) % 1
+      const wave = Math.sin(sub * Math.PI)
 
       if (pathRef.current) {
         const drawn = easeOutCubic(k)
@@ -72,9 +83,24 @@ export function ActivityPillarsStage({
         }
       }
 
-      if (depthRef.current && !reduce) {
-        const sub = (k * count) % 1
-        depthRef.current.style.transform = `translate3d(0, ${(0.5 - sub) * 14}px, 0) scale(${1.02 + Math.sin(sub * Math.PI) * 0.025})`
+      if (!reduce) {
+        // MID plane: primary frame depth shift
+        if (depthRef.current) {
+          depthRef.current.style.transform = `translate3d(0, ${lerp(18, -18, sub)}px, 0) scale(${1.01 + wave * 0.02})`
+        }
+        // FG plane: corner vignette, floating badge, fact pills & CTAs glide distinctly faster!
+        if (secondaryRef.current) {
+          secondaryRef.current.style.transform = `translate3d(${lang === 'he' ? lerp(-10, 12, sub) : lerp(10, -12, sub)}px, ${lerp(28, -32, sub)}px, 0)`
+        }
+        if (badgeFgRef.current) {
+          badgeFgRef.current.style.transform = `translate3d(0, ${lerp(10, -14, sub)}px, 0)`
+        }
+        if (factFgRef.current) {
+          factFgRef.current.style.transform = `translate3d(0, ${lerp(14, -14, sub)}px, 0)`
+        }
+        if (ctaFgRef.current) {
+          ctaFgRef.current.style.transform = `translate3d(0, ${lerp(20, -18, sub)}px, 0)`
+        }
       }
 
       if (idx !== activeIdxRef.current) {
@@ -82,7 +108,7 @@ export function ActivityPillarsStage({
         onSelectPillar(ACTIVITY_PILLARS[idx].key)
       }
     })
-  }, [isDesktop, onSelectPillar, reduce])
+  }, [isDesktop, lang, onSelectPillar, reduce])
 
   const active =
     ACTIVITY_PILLARS.find((p) => p.key === activePillar) ?? ACTIVITY_PILLARS[0]
@@ -109,49 +135,59 @@ export function ActivityPillarsStage({
 
   const renderPillarContent = () => (
     <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
-      {/* Framed Photo Stage — VR & Laser glow ONLY as framed accents */}
+      {/* MID Plane: Framed Photo Stage — VR & Laser glow ONLY as framed accents */}
       <div className="relative lg:col-span-7">
-        <div
-          ref={depthRef}
-          className="lodge-frame aspect-[16/10] w-full transition-shadow duration-500 will-change-transform"
-          style={active.framedGlow ? { boxShadow: active.framedGlow } : undefined}
-        >
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={active.image}
-              src={active.image}
-              alt={active.imageAlt[lang]}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
-              transition={{ duration: 0.42, ease: [0.23, 1, 0.32, 1] }}
-              className="size-full object-cover object-center"
-            />
-          </AnimatePresence>
-
-          {/* Subtle top-start accent badge inside frame */}
-          <div className="absolute top-3.5 start-3.5 z-10 flex items-center gap-2">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#fffaf2] shadow-lg backdrop-blur-md"
-              style={{ backgroundColor: `${active.accent}e6` }}
+        <TiltFrame maxTilt={2.6}>
+          <DepthParallax plane="mid" speed={24} targetRef={stageRef} disabled={isDesktop}>
+            <div
+              ref={depthRef}
+              className="lodge-frame aspect-[16/10] w-full transition-shadow duration-500 will-change-transform"
+              style={active.framedGlow ? { boxShadow: active.framedGlow } : undefined}
             >
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              {active.name[lang]}
-            </span>
-          </div>
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={active.image}
+                  src={active.image}
+                  alt={active.imageAlt[lang]}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.05 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
+                  transition={{ duration: 0.42, ease: [0.23, 1, 0.32, 1] }}
+                  className="size-full object-cover object-center"
+                />
+              </AnimatePresence>
 
-          {/* Secondary corner framed vignette on desktop */}
-          <div className="hidden overflow-hidden rounded-xl border border-[#f7efe2]/35 bg-hearth shadow-xl sm:block sm:w-44 sm:aspect-[16/10] sm:absolute sm:bottom-4 sm:end-4">
-            <img
-              src={active.secondaryImage}
-              alt={active.secondaryImageAlt[lang]}
-              className="size-full object-cover"
-            />
-          </div>
+              {/* FG Plane: Subtle top-start accent badge gliding faster */}
+              <div
+                ref={badgeFgRef}
+                className="absolute top-3.5 start-3.5 z-10 flex items-center gap-2 will-change-transform"
+              >
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#fffaf2] shadow-lg backdrop-blur-md"
+                  style={{ backgroundColor: `${active.accent}eb` }}
+                >
+                  <Sparkles className="size-3.5" aria-hidden="true" />
+                  {active.name[lang]}
+                </span>
+              </div>
+            </div>
+          </DepthParallax>
+        </TiltFrame>
+
+        {/* FG Plane: Floating secondary corner vignette card (glides faster on desktop & mobile!) */}
+        <div
+          ref={secondaryRef}
+          className="hidden overflow-hidden rounded-2xl border-2 border-[#fbf6ee] bg-hearth shadow-[0_18px_36px_-10px_rgba(23,15,9,0.48)] will-change-transform sm:block sm:w-44 sm:aspect-[16/10] sm:absolute sm:-bottom-5 sm:end-4 sm:z-20"
+        >
+          <img
+            src={active.secondaryImage}
+            alt={active.secondaryImageAlt[lang]}
+            className="size-full object-cover"
+          />
         </div>
       </div>
 
-      {/* Narrative Panel */}
+      {/* Narrative Panel (MID + FG split) */}
       <div className="flex flex-col gap-4 lg:col-span-5">
         <AnimatePresence mode="wait">
           <motion.div
@@ -166,7 +202,10 @@ export function ActivityPillarsStage({
               <h3 className="font-display text-3xl font-black tracking-tight text-foreground sm:text-4xl">
                 {active.name[lang]}
               </h3>
-              <p className="font-script mt-1 text-2xl font-bold sm:text-[1.7rem]" style={{ color: active.accent }}>
+              <p
+                className="font-script mt-1 text-2xl font-bold sm:text-[1.75rem]"
+                style={{ color: active.accent }}
+              >
                 {active.tagline[lang]}
               </p>
             </div>
@@ -175,17 +214,20 @@ export function ActivityPillarsStage({
               {active.fullCopy[lang]}
             </p>
 
-            {/* Fact pills */}
-            <dl className="grid grid-cols-3 gap-2.5 pt-1">
+            {/* FG Plane: Fact pills glide distinctly ahead */}
+            <dl
+              ref={factFgRef}
+              className="grid grid-cols-3 gap-2 pt-1 will-change-transform sm:gap-2.5"
+            >
               {active.facts.map((fact) => (
                 <div
                   key={fact.label.en}
-                  className="rounded-xl border border-[#3a2719]/14 bg-[#fbf6ee] px-3 py-2.5 shadow-[0_2px_6px_rgba(31,20,12,0.05)]"
+                  className="rounded-xl border border-[#3a2719]/14 bg-[#f6efe4] px-2.5 py-2.5 shadow-[0_6px_14px_-6px_rgba(31,20,12,0.14)] sm:px-3"
                 >
                   <dt className="text-[11px] font-medium text-muted-foreground">
                     {fact.label[lang]}
                   </dt>
-                  <dd className="mt-0.5 font-display text-sm font-bold tabular-nums text-foreground">
+                  <dd className="mt-0.5 font-display text-[13px] font-bold tabular-nums text-foreground sm:text-sm">
                     {fact.value[lang]}
                   </dd>
                 </div>
@@ -207,8 +249,8 @@ export function ActivityPillarsStage({
               </ul>
             ) : null}
 
-            {/* CTAs */}
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            {/* FG Plane: CTAs */}
+            <div ref={ctaFgRef} className="flex flex-wrap gap-2.5 pt-1 will-change-transform">
               {active.ctas.map((cta, i) => (
                 <Button
                   key={cta.label.en}
@@ -236,34 +278,48 @@ export function ActivityPillarsStage({
     <section
       id="pillars"
       aria-labelledby="pillars-heading"
-      className="relative bg-[#fbf6ee] py-14 sm:py-20 lg:py-0"
+      className="relative overflow-x-clip bg-[#fbf6ee] py-14 sm:py-20 lg:py-0"
     >
-      {/* Desktop pinned scroll stage — note: NO overflow:hidden ancestor! */}
+      {/* Desktop pinned scroll stage — overflow-x: clip preserves position: sticky */}
       <div
         ref={stageRef}
         className="relative lg:h-[300svh]"
         style={{ overflowX: 'clip' }}
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:sticky lg:top-0 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:px-8 lg:pt-20 lg:pb-10">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:sticky lg:top-0 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:px-8 lg:pt-20 lg:pb-10">
+          {/* BG Plane: Ambient glow tinted subtly to active pillar + oversized watermark */}
+          <AmbientLightOrb
+            targetRef={stageRef}
+            speed={58}
+            className="top-[10%] end-[5%] size-[340px] opacity-20 transition-colors duration-700 sm:size-[480px]"
+          />
+          <KineticWatermark
+            targetRef={stageRef}
+            text={active.name[lang].toUpperCase()}
+            direction="right"
+            isRtl={lang === 'he'}
+            className="bottom-[6%] end-[-2%] text-foreground"
+          />
+
           {/* Header + Pillar Tabs */}
-          <div className="mb-6 flex flex-col gap-4 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
+          <div className="relative z-10 mb-6 flex flex-col gap-4 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
+            <DepthParallax plane="mid" speed={20} targetRef={stageRef} disabled={isDesktop} className="max-w-2xl">
               <SplitKineticText
                 as="h2"
                 text={PILLARS_INTRO.heading[lang]}
                 inViewOnly
-                className="font-display text-[clamp(2rem,4.6vw,3.1rem)] font-black tracking-[-0.03em] text-foreground"
+                className="font-display text-[clamp(1.85rem,4.6vw,3.1rem)] font-black tracking-[-0.03em] text-foreground"
               />
-              <p id="pillars-heading" className="mt-2 text-base text-muted-foreground sm:text-lg">
+              <p id="pillars-heading" className="mt-2 text-sm text-muted-foreground sm:text-lg">
                 {PILLARS_INTRO.lead[lang]}
               </p>
-            </div>
+            </DepthParallax>
 
-            {/* Interactive Tab Switcher with shared-element layoutId */}
+            {/* FG Plane: Interactive Tab Switcher — clean 2x2 grid on narrow phones, row on sm+ */}
             <div
               role="tablist"
               aria-label={lang === 'he' ? 'בחירת פעילות' : 'Choose activity'}
-              className="flex flex-wrap gap-1.5 rounded-2xl border border-[#3a2719]/14 bg-[#ede1cf]/80 p-1.5 lg:flex-nowrap"
+              className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#3a2719]/14 bg-[#ede1cf]/85 p-1.5 shadow-[0_8px_20px_-10px_rgba(31,20,12,0.16)] sm:flex sm:flex-nowrap"
             >
               {ACTIVITY_PILLARS.map((pillar, idx) => {
                 const isAct = pillar.key === active.key
@@ -275,7 +331,7 @@ export function ActivityPillarsStage({
                     aria-selected={isAct}
                     onClick={() => handleTabClick(pillar.key, idx)}
                     className={cn(
-                      'tactile-press relative z-10 min-h-[44px] flex-1 rounded-xl px-3.5 text-sm font-bold whitespace-nowrap transition-colors sm:flex-none',
+                      'tactile-press relative z-10 min-h-[46px] rounded-xl px-3 text-sm font-bold whitespace-nowrap transition-colors sm:px-3.5',
                       isAct ? 'text-[#fffaf2]' : 'text-[#423328] hover:text-foreground',
                     )}
                   >
@@ -295,8 +351,12 @@ export function ActivityPillarsStage({
           </div>
 
           {/* Scrolltide MIT `drawn.md` self-drawing route indicator on desktop */}
-          <div className="mb-6 hidden items-center gap-4 lg:flex" aria-hidden="true">
-            <Badge dir="ltr" variant="outline" className="shrink-0 rounded-full border-[#3a2719]/20 px-3 py-1 tabular-nums text-muted-foreground">
+          <div className="relative z-10 mb-6 hidden items-center gap-4 lg:flex" aria-hidden="true">
+            <Badge
+              dir="ltr"
+              variant="outline"
+              className="shrink-0 rounded-full border-[#3a2719]/20 bg-[#fbf6ee] px-3 py-1 tabular-nums text-muted-foreground"
+            >
               {String(activeIndex + 1).padStart(2, '0')} / 04
             </Badge>
             <svg viewBox="0 0 800 22" className="h-[22px] w-full overflow-visible">
@@ -326,7 +386,7 @@ export function ActivityPillarsStage({
             </svg>
           </div>
 
-          {renderPillarContent()}
+          <div className="relative z-10">{renderPillarContent()}</div>
         </div>
       </div>
     </section>
